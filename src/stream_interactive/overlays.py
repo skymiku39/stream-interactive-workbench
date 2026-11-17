@@ -3719,8 +3719,14 @@ def render_game_overlay_html(
       const win = Number(data.win || 0);
       const mult = Number(data.multiplier || 0);
 
-      user.innerText = `@${{data.user_name || "觀眾"}} 投注 ${{data.bet || 50}} 點`;
-      resText.innerText = win > 0 ? `獲得 ${{win}} 點獎勵！` : "差一點就中獎了，再接再厲！";
+      // 帳務是宿主的事：沒給投注金額（或是 0）就不顯示金額，結果改看倍率
+      const slotBet = Number(data.bet || 0);
+      user.innerText = slotBet > 0
+        ? `@${{data.user_name || "觀眾"}} 投注 ${{slotBet}} 點`
+        : `@${{data.user_name || "觀眾"}} 拉下拉霸`;
+      resText.innerText = slotBet > 0
+        ? (win > 0 ? `獲得 ${{win}} 點獎勵！` : "差一點就中獎了，再接再厲！")
+        : (mult > 0 ? `中了 ${{mult}} 倍！` : "差一點就中獎了，再接再厲！");
 
       jackpotBadge.style.display = mult >= 5 ? "inline-block" : "none";
       if (mult >= 5) jackpotBadge.innerText = `JACKPOT ${{mult}}x!`;
@@ -5438,8 +5444,11 @@ def render_game_overlay_html(
       const legacyRoll = Number.isFinite(Number(data.dice_roll))
         ? Math.max(1, Math.min(6, Math.round(Number(data.dice_roll))))
         : 3;
-      const bet = data.bet || 10;
+      // 帳務是宿主的事：沒給投注金額（或是 0）就只寫押哪一邊，不自己補一個數字
+      const bet = Number(data.bet || 0);
       const sideChosen = data.side_chosen || "大";
+      const betText = bet > 0 ? `下注【${{sideChosen}}】${{bet}} 點` : `押【${{sideChosen}}】`;
+      const hasLedger = bet > 0 && data.balance !== undefined && data.balance !== null;
       const suppliedDice = Array.isArray(data.rolls) && data.rolls.length === 3
         ? data.rolls.map(Number)
         : null;
@@ -5456,7 +5465,7 @@ def render_game_overlay_html(
       tag.innerText = "【骰盅搖動 · 尚未判定】";
       tag.className = "gamble-tag tag-big";
       badge.className = "gamble-res-badge";
-      badge.innerText = `下注【${{sideChosen}}】${{bet}} 點｜等待骰子自然落地`;
+      badge.innerText = `${{betText}}｜等待骰子自然落地`;
       bubble.innerText = `@${{data.user_name || "觀眾"}} 正在擲骰，結果尚未判定……`;
       safeSetClass("gamble-cup", "gamble-cup shaking");
 
@@ -5582,8 +5591,8 @@ def render_game_overlay_html(
           tag.className = `gamble-tag ${{physicalTriple ? "tag-triple" : (physicalSide === "大" ? "tag-big" : "tag-small")}}`;
           badge.className = `gamble-res-badge ${{eventWon ? "win" : "lose"}}`;
           badge.innerText = eventWon
-            ? `✨ 結算結果：押中【${{sideChosen}}】｜派彩 ${{payout}} 點｜帳務餘額：${{data.balance || 0}} 點`
-            : `💨 結算結果：押【${{sideChosen}}】落空｜帳務餘額：${{data.balance || 0}} 點`;
+            ? `✨ 結算結果：押中【${{sideChosen}}】` + (hasLedger ? `｜派彩 ${{payout}} 點｜帳務餘額：${{data.balance}} 點` : "")
+            : `💨 結算結果：押【${{sideChosen}}】落空` + (hasLedger ? `｜帳務餘額：${{data.balance}} 點` : "");
           bubble.innerText = eventWon
             ? `🎉 @${{data.user_name || "觀眾"}} 結算押中【${{sideChosen}}】（物理開出【${{physicalSide}}】）！`
             : `@${{data.user_name || "觀眾"}} 結算未中；物理開出【${{physicalSide}}】。`;
@@ -5607,7 +5616,7 @@ def render_game_overlay_html(
             tag.innerText = "【骰盅揭開 · 等待自然落地】";
             tag.className = "gamble-tag tag-big";
             badge.className = "gamble-res-badge";
-            badge.innerText = `下注【${{sideChosen}}】${{bet}} 點｜等待骰子自然落地`;
+            badge.innerText = `${{betText}}｜等待骰子自然落地`;
             bubble.innerText = `@${{data.user_name || "觀眾"}} 的骰子仍在碰撞、滾動與收斂……`;
           }}
         }}, 1800);
