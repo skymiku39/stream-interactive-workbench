@@ -3104,9 +3104,12 @@ def _render_classic_overlay_html(
     // =========================================================================
     // Web Audio Synthesizer + In-repo Foley Audio Engine
     // =========================================================================
+    // trim：限幅器會自動補大約 1.45 dB，這裡扣回來（單獨播每個音檔實測）
+    const SOUND_LIMIT = {{ threshold: -3, trim: 0.846 }};
     class CinemaSoundEngine {{
       constructor() {{
         this.ctx = null;
+        this.master = null;  // 要先給值：外面包的 Proxy 對沒有的屬性會回一個空函式，不能靠 undefined 判斷
       }}
       init() {{
         if (!this.ctx) {{
@@ -3117,10 +3120,37 @@ def _render_classic_overlay_html(
           this.ctx.resume();
         }}
       }}
+      // 總出口：合成音與音檔都先到這裡，再過限幅器才出去。
+      // 中獎時重低音、提示音、音檔會同時響，直接相加會超過滿刻度（實測最高 +5 dB）而破音。
+      // 限幅器只壓超過 -3 dB 的部分；後面的增益抵掉它內建的補償，平常的音量不變。
+      out() {{
+        if (!this.master) {{
+          const limiter = this.ctx.createDynamicsCompressor();
+          limiter.threshold.value = SOUND_LIMIT.threshold;
+          limiter.knee.value = 0;
+          limiter.ratio.value = 20;
+          limiter.attack.value = 0.001;
+          limiter.release.value = 0.08;
+          const trim = this.ctx.createGain();
+          trim.gain.value = SOUND_LIMIT.trim;
+          this.master = this.ctx.createGain();
+          this.master.connect(limiter);
+          limiter.connect(trim);
+          trim.connect(this.ctx.destination);
+        }}
+        return this.master;
+      }}
       playFile(url, fallbackFn) {{
         try {{
           const audio = new Audio(url);
           audio.volume = 0.85;
+          // 音檔也接到總出口，才能和合成音一起限幅。聲音引擎還沒啟動（瀏覽器擋自動播放）時照舊直接播；
+          // 別的網域來的音檔接進來會變成無聲（瀏覽器的規定），也照舊直接播。
+          this.init();
+          const sameOrigin = new URL(url, location.href).origin === location.origin;
+          if (sameOrigin && this.ctx && this.ctx.state === "running") {{
+            try {{ this.ctx.createMediaElementSource(audio).connect(this.out()); }} catch (e) {{ /* 接不上就直接播 */ }}
+          }}
           const p = audio.play();
           if (p && p.catch) {{
             p.catch(() => {{ if (fallbackFn) fallbackFn(); }});
@@ -3142,7 +3172,7 @@ def _render_classic_overlay_html(
         gain.gain.setValueAtTime(0.9, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.out());
         osc.start(now);
         osc.stop(now + 0.65);
       }}
@@ -3159,7 +3189,7 @@ def _render_classic_overlay_html(
         gain.gain.setValueAtTime(vol, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.out());
         osc.start(now);
         osc.stop(now + 0.09);
       }}
@@ -3176,7 +3206,7 @@ def _render_classic_overlay_html(
         gain.gain.setValueAtTime(0.4, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.out());
         osc.start(now);
         osc.stop(now + 0.06);
       }}
@@ -3194,7 +3224,7 @@ def _render_classic_overlay_html(
           gain.gain.setValueAtTime(0.35, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.03);
           osc.connect(gain);
-          gain.connect(this.ctx.destination);
+          gain.connect(this.out());
           osc.start(now);
           osc.stop(now + 0.04);
         }});
@@ -3214,7 +3244,7 @@ def _render_classic_overlay_html(
             gain.gain.setValueAtTime(0.3, t);
             gain.gain.exponentialRampToValueAtTime(0.01, t + 0.16);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.out());
             osc.start(t);
             osc.stop(t + 0.17);
           }}
@@ -3236,7 +3266,7 @@ def _render_classic_overlay_html(
             gain.gain.setValueAtTime(0.5, t);
             gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.out());
             osc.start(t);
             osc.stop(t + 0.41);
           }});
@@ -3257,7 +3287,7 @@ def _render_classic_overlay_html(
             gain.gain.setValueAtTime(0.35, t);
             gain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.out());
             osc.start(t);
             osc.stop(t + 0.06);
           }}
@@ -3278,7 +3308,7 @@ def _render_classic_overlay_html(
             gain.gain.setValueAtTime(0.4, t);
             gain.gain.exponentialRampToValueAtTime(0.01, t + 0.35);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.out());
             osc.start(t);
             osc.stop(t + 0.36);
           }});
@@ -3297,7 +3327,7 @@ def _render_classic_overlay_html(
         gain.gain.setValueAtTime(vol, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.out());
         osc.start(now);
         osc.stop(now + 0.05);
       }}
@@ -3315,7 +3345,7 @@ def _render_classic_overlay_html(
           gain.gain.setValueAtTime(0.45, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
           osc.connect(gain);
-          gain.connect(this.ctx.destination);
+          gain.connect(this.out());
           osc.start(now);
           osc.stop(now + 0.2);
         }});
@@ -3333,7 +3363,7 @@ def _render_classic_overlay_html(
         gain.gain.setValueAtTime(0.65, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.out());
         osc.start(now);
         osc.stop(now + 0.3);
       }}
