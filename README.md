@@ -45,6 +45,22 @@ html = render_game_overlay_html(ws_path="/surface", mode="all")
 
 整合端負責提供事件傳輸（WebSocket、postMessage、SSE 或其他方式）；本模組只負責呈現與動畫。
 
+### 外觀主題
+
+`render_game_overlay_html(..., theme="hud")` 換一套外觀，版面、動畫與事件格式都不變。不給 `theme` 就是原本的樣子（`classic`）。
+
+| 主題 | 樣子 |
+|---|---|
+| `classic` | 原本的街機風：漸層、金邊、發光 |
+| `hud` | 原型機 HUD：墨藍黑底、薄荷色細線、琥珀色重點、等寬字，字幕條左邊一條薄荷色粗線 |
+
+主題由兩個檔組成：`src/stream_interactive/theme_<名稱>.css` 疊在原本的樣式之後；`src/stream_interactive/themes.py` 的 `THEMES` 放樣式表管不到的值（WebGL 材質、畫在 canvas 上的骰面與硬幣、執行時才產生的轉盤、固定字樣）。新增主題就是各加一份。測試：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests
+```
+
 ## 來源與邊界
 
 本模組從 StreamSuite 的互動展示層抽出，保留通用動畫、資產與結果一致性修正；StreamSuite 專屬的帳務、Twitch 授權、RabbitMQ、SQLite 與 Mem0 不在此 repo。

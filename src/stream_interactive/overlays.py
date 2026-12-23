@@ -22,6 +22,8 @@ Design Guiding Principles:
 
 from __future__ import annotations
 
+from .themes import apply_theme
+
 
 def render_game_overlay_html(
     ws_path: str = "/surface",
@@ -29,8 +31,23 @@ def render_game_overlay_html(
     *,
     static_demo: bool = False,
     asset_prefix: str = "/assets",
+    theme: str = "classic",
 ) -> str:
-    """Return self-contained, high-fidelity transparent HTML for OBS Browser Source."""
+    """Return self-contained, high-fidelity transparent HTML for OBS Browser Source.
+
+    ``theme`` picks the look: ``"classic"`` (default, unchanged) or a name from
+    :mod:`stream_interactive.themes` such as ``"hud"``.
+    """
+    return apply_theme(_render_classic_overlay_html(ws_path, mode, static_demo=static_demo, asset_prefix=asset_prefix), theme)
+
+
+def _render_classic_overlay_html(
+    ws_path: str = "/surface",
+    mode: str = "all",
+    *,
+    static_demo: bool = False,
+    asset_prefix: str = "/assets",
+) -> str:
     return f"""<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -3051,6 +3068,9 @@ def render_game_overlay_html(
     const WS_PATH = "{ws_path}";
     const MODE = "{mode}";
     const STATIC_DEMO = {str(static_demo).lower()};
+    // 主題：themes.py 在這段程式之前放進 window.STREAM_OVERLAY_THEME；沒有就全部用原本的值。
+    const TH = window.STREAM_OVERLAY_THEME || {{}};
+    const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
 
     // =========================================================================
     // 全局計時器與動畫狀態重置管理器 (Frame-1 Clean Reset)
@@ -3373,8 +3393,8 @@ def render_game_overlay_html(
           vy: (Math.random() - 0.95) * 22,
           size: Math.random() * 8 + 4,
           color: type === "gold"
-            ? ["#fbbf24", "#f59e0b", "#fde047", "#ffffff"][Math.floor(Math.random() * 4)]
-            : ["#f59e0b", "#ec4899", "#8b5cf6", "#38bdf8", "#10b981"][Math.floor(Math.random() * 5)],
+            ? pickFrom(TH.vfxGold || ["#fbbf24", "#f59e0b", "#fde047", "#ffffff"])
+            : pickFrom(TH.vfxMixed || ["#f59e0b", "#ec4899", "#8b5cf6", "#38bdf8", "#10b981"]),
           rotation: Math.random() * 360,
           vrot: (Math.random() - 0.5) * 14,
           alpha: 1,
@@ -3742,12 +3762,12 @@ def render_game_overlay_html(
         strip.classList.add("spinning-blur");
       }});
 
-      const symbolMap = {{ "7": "7️⃣", "BAR": "🎰", "BELL": "🔔", "CHERRY": "🍒", "LEMON": "🍋" }};
+      const symbolMap = TH.slotSymbols || {{ "7": "7️⃣", "BAR": "🎰", "BELL": "🔔", "CHERRY": "🍒", "LEMON": "🍋" }};
 
       strips.forEach((strip, idx) => {{
         safeTimeout(() => {{
           strip.classList.remove("spinning-blur");
-          const targetSym = symbolMap[reels[idx]] || reels[idx] || "7️⃣";
+          const targetSym = symbolMap[reels[idx]] || reels[idx] || symbolMap["7"];
           strip.children[0].innerText = targetSym;
           strip.classList.add("stopping-elastic");
           sound.playFile("/assets/sound/ui/tick_001.ogg", () => sound.playRatchet());
@@ -4379,7 +4399,7 @@ def render_game_overlay_html(
       const sectorGroup = document.getElementById("wheel-sectors");
       if (sectorGroup) {{
         while (sectorGroup.firstChild) sectorGroup.removeChild(sectorGroup.firstChild);
-        const colors = ["#0f766e", "#7c3aed", "#b45309", "#be123c", "#0369a1", "#4d7c0f", "#9f1239", "#4338ca"];
+        const colors = TH.wheelColors || ["#0f766e", "#7c3aed", "#b45309", "#be123c", "#0369a1", "#4d7c0f", "#9f1239", "#4338ca"];
         const polar = (angle, radius) => {{
           const radians = angle * Math.PI / 180;
           return {{ x: 200 + Math.cos(radians) * radius, y: 200 + Math.sin(radians) * radius }};
@@ -4393,7 +4413,7 @@ def render_game_overlay_html(
           path.setAttribute("d", `M 200 200 L ${{start.x}} ${{start.y}} A 188 188 0 ${{sliceAngle > 180 ? 1 : 0}} 1 ${{end.x}} ${{end.y}} Z`);
           path.setAttribute("fill", colors[index % colors.length]);
           path.setAttribute("fill-opacity", "0.92");
-          path.setAttribute("stroke", "rgba(255,255,255,0.28)");
+          path.setAttribute("stroke", TH.wheelStroke || "rgba(255,255,255,0.28)");
           path.setAttribute("stroke-width", "2");
           const labelPoint = polar((startAngle + endAngle) / 2, items.length > 8 ? 132 : 124);
           const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -4403,8 +4423,8 @@ def render_game_overlay_html(
           label.setAttribute("dominant-baseline", "middle");
           label.setAttribute("font-size", String(Math.max(10, Math.min(16, 170 / items.length))));
           label.setAttribute("font-weight", "800");
-          label.setAttribute("fill", "#f8fafc");
-          label.setAttribute("stroke", "rgba(2,6,23,0.45)");
+          label.setAttribute("fill", TH.wheelLabel || "#f8fafc");
+          label.setAttribute("stroke", TH.wheelLabelStroke || "rgba(2,6,23,0.45)");
           label.setAttribute("stroke-width", "2");
           label.setAttribute("paint-order", "stroke");
           label.setAttribute("transform", `rotate(${{(startAngle + endAngle) / 2 + 90}} ${{labelPoint.x}} ${{labelPoint.y}})`);
@@ -4530,7 +4550,7 @@ def render_game_overlay_html(
         // Keep the WebGL path visually aligned with the dark CSS felt plane;
         // headless browsers can otherwise composite an alpha render target
         // against white and wash the tabletop into pale blue.
-        if (this.renderer.setClearColor) this.renderer.setClearColor(0x081b2a, 1);
+        if (this.renderer.setClearColor) this.renderer.setClearColor(TH.tableColor ?? 0x081b2a, 1);
         // 參考骰子場景採用長焦＋ACES，避免 OBS 小畫布上的透視膨脹與高光爆白。
         if ("outputEncoding" in this.renderer && THREE.sRGBEncoding) {{
           this.renderer.outputEncoding = THREE.sRGBEncoding;
@@ -4611,7 +4631,7 @@ def render_game_overlay_html(
         // the separate shadow receiver and the dice materials still provide
         // the physical lighting cues without washing the stage out.
         const surfaceMaterial = new THREE.MeshBasicMaterial({{
-          color: 0x081b2a,
+          color: TH.tableColor ?? 0x081b2a,
           transparent: false,
           opacity: 1.0,
           depthWrite: true,
@@ -4646,7 +4666,7 @@ def render_game_overlay_html(
           bgGrad.addColorStop(0.72, "#fbf9f5");
           bgGrad.addColorStop(0.92, "#f0e9df");
           bgGrad.addColorStop(1, "#dfd5c5");
-          ctx.fillStyle = bgGrad;
+          ctx.fillStyle = TH.dieFace || bgGrad;
           ctx.fillRect(0, 0, size, size);
 
           // 貼圖內縮邊界：配合真正的圓角幾何，讓面與邊緣有清晰分界。
@@ -4665,12 +4685,12 @@ def render_game_overlay_html(
             ctx.closePath();
           }};
 
-          ctx.strokeStyle = "rgba(120, 100, 78, 0.32)";
+          ctx.strokeStyle = TH.dieRim || "rgba(120, 100, 78, 0.32)";
           ctx.lineWidth = 22;
           roundedRectPath(10, 10, size - 20, size - 20, 84);
           ctx.stroke();
 
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.strokeStyle = TH.dieInner || "rgba(255, 255, 255, 0.72)";
           ctx.lineWidth = 6;
           roundedRectPath(30, 30, size - 60, size - 60, 70);
           ctx.stroke();
@@ -4690,7 +4710,7 @@ def render_game_overlay_html(
               pipGrad.addColorStop(0.58, "#111827");
               pipGrad.addColorStop(1, "#020617");
             }}
-            ctx.fillStyle = pipGrad;
+            ctx.fillStyle = (isRed ? TH.diePipAccent : TH.diePip) || pipGrad;
             ctx.shadowColor = "rgba(0,0,0,0.44)";
             ctx.shadowBlur = 10;
             ctx.shadowOffsetY = 3;
@@ -4782,30 +4802,31 @@ def render_game_overlay_html(
             gradient.addColorStop(0.82, "#94a3b8");
             gradient.addColorStop(1, "#334155");
           }}
-          ctx.fillStyle = gradient;
+          const coinLook = (TH.coin || {{}})[heads ? "heads" : "tails"] || {{}};
+          ctx.fillStyle = coinLook.fill || gradient;
           ctx.fillRect(0, 0, 512, 512);
-          ctx.strokeStyle = heads ? "#fef08a" : "#f8fafc";
+          ctx.strokeStyle = coinLook.ring || (heads ? "#fef08a" : "#f8fafc");
           ctx.lineWidth = 18;
           ctx.beginPath();
           ctx.arc(center, center, 220, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.strokeStyle = heads ? "rgba(120, 53, 15, 0.7)" : "rgba(51, 65, 85, 0.7)";
+          ctx.strokeStyle = coinLook.dash || (heads ? "rgba(120, 53, 15, 0.7)" : "rgba(51, 65, 85, 0.7)");
           ctx.lineWidth = 5;
           ctx.setLineDash([10, 9]);
           ctx.beginPath();
           ctx.arc(center, center, 178, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = heads ? "rgba(255, 255, 255, 0.78)" : "rgba(15, 23, 42, 0.68)";
+          ctx.fillStyle = coinLook.ink || (heads ? "rgba(255, 255, 255, 0.78)" : "rgba(15, 23, 42, 0.68)");
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.font = "900 128px serif";
-          ctx.fillText(heads ? "♛" : "★", center, 238);
+          ctx.font = coinLook.markFont || "900 128px serif";
+          ctx.fillText(coinLook.mark || (heads ? "♛" : "★"), center, 238);
           ctx.font = "900 27px sans-serif";
           ctx.letterSpacing = "6px";
-          ctx.fillText(heads ? "STREAMSUITE" : "FORTUNE", center, 365);
+          ctx.fillText(coinLook.top || (heads ? "STREAMSUITE" : "FORTUNE"), center, 365);
           ctx.font = "800 21px sans-serif";
-          ctx.fillText(heads ? "★ 2026 ★" : "★ 1 GOLD ★", center, 405);
+          ctx.fillText(coinLook.bottom || (heads ? "★ 2026 ★" : "★ 1 GOLD ★"), center, 405);
           return c;
         }};
         const CoinMaterial = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
@@ -4817,7 +4838,7 @@ def render_game_overlay_html(
         }};
         this.coinMaterials = {{
           edge: new CoinMaterial({{
-            color: 0xb45309,
+            color: TH.coinEdge ?? 0xb45309,
             roughness: 0.24,
             metalness: 0.78,
             clearcoat: 0.45,
@@ -4862,7 +4883,7 @@ def render_game_overlay_html(
 
         const EdgeMaterial = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
         const edgeMaterial = new EdgeMaterial({{
-          color: 0xe7dac8,
+          color: TH.dieEdge ?? 0xe7dac8,
           roughness: 0.19,
           metalness: 0.025,
           clearcoat: 0.42,
