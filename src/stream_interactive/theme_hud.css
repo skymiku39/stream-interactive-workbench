@@ -1,0 +1,246 @@
+/* 原型機 HUD：疊在原本樣式之後，只改外觀，不動版面與動畫。
+   規則：墨藍黑底、薄荷色細線、琥珀色只給結果與重點、紫色當第二訊號色；
+   直角、不用漸層發光與玻璃反光；字幕條左邊一條薄荷色粗線（和新小遊戲的字幕條一致）。 */
+:root {
+  --h-ink: #0B121A;
+  --h-bg: rgba(11, 18, 26, 0.92);
+  --h-plate: #101720;
+  --h-raised: #16242E;
+  --h-text: #EAF4F4;
+  --h-muted: #9FB3BD;
+  --h-mint: #7FE3C8;
+  --h-amber: #F2A93B;
+  --h-violet: #B79CF0;
+  --h-red: #E0446E;
+  --h-blue: #8CC8F5;
+  --h-line: rgba(127, 227, 200, 0.55);
+  --h-dim: #33404B;
+  --h-grid:
+    linear-gradient(rgba(127, 227, 200, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(127, 227, 200, 0.07) 1px, transparent 1px);
+  --h-font: "JetBrains Mono", "Noto Sans TC", "Microsoft JhengHei UI", sans-serif;
+}
+
+html, body, #overlay-root { font-family: var(--h-font); }
+#overlay-root { color: var(--h-text); }
+#overlay-root::before, #god-rays { display: none !important; }
+#spotlight-vignette { background: radial-gradient(circle at center, transparent 38%, rgba(11, 18, 26, 0.5) 96%); }
+#shockwave-ring { border-color: var(--h-mint); box-shadow: 0 0 18px rgba(127, 227, 200, 0.6); }
+
+/* ---------- 共用：字幕條與結果牌 ---------- */
+.game-float-bubble,
+.bwei-banner,
+.toy-bubble,
+.gamble-tag,
+.gamble-res-badge,
+.ten-pull-header {
+  background: var(--h-bg);
+  color: var(--h-text);
+  border: 2px solid var(--h-line);
+  border-left: 8px solid var(--h-mint);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  text-shadow: none;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+.game-float-bubble { padding: 10px 22px 11px 18px; font-size: 17px; }
+
+/* ---------- 1. 擲筊 ---------- */
+.bwei-arena::before { display: none; }
+.bwei-cup-svg { filter: drop-shadow(0 0 7px rgba(127, 227, 200, 0.45)); }
+#grad-curved-left stop, #grad-curved-right stop { stop-color: #1B2A36; }
+#grad-flat-left stop, #grad-flat-right stop { stop-color: #F2A93B; }
+#cup-left-path, #cup-right-path { stroke: var(--h-mint) !important; stroke-width: 3; }
+.bwei-cup-svg .cup-base-edge, .bwei-cup-svg .cup-depth { fill: var(--h-ink); }
+.bwei-cup-svg .cup-highlight { stroke: var(--h-mint); opacity: 0.35; }
+.bwei-cup-svg .cup-rim-glint { stroke: rgba(234, 244, 244, 0.5); }
+#cup-left-ridge, #cup-right-ridge { fill: var(--h-mint); opacity: 0.18; }
+.bwei-banner { padding: 14px 30px 16px 24px; min-width: 300px; }
+.bwei-user { color: var(--h-muted); }
+.bwei-title, .bwei-title.res-standing {
+  background: none; -webkit-text-fill-color: currentColor; color: var(--h-amber);
+  text-shadow: none; animation: none; filter: none;
+}
+.bwei-title.res-yin { color: var(--h-muted); }
+.bwei-title.res-xiao { color: var(--h-blue); }
+.bwei-desc { color: var(--h-text); }
+
+/* ---------- 2. 拉霸 ---------- */
+.slot-cabinet {
+  background: var(--h-bg); border: 2px solid var(--h-line); border-left: 8px solid var(--h-mint);
+  border-radius: 0; box-shadow: none;
+}
+.slot-cabinet::before, .slot-cabinet::after { display: none; }
+.slot-title { color: var(--h-mint); text-shadow: none; font-size: 15px; letter-spacing: 0.28em; }
+.slot-reels-frame { background: var(--h-ink); border: 1px solid var(--h-dim); border-radius: 0; box-shadow: none; }
+.slot-reel-viewport {
+  background: var(--h-plate); background-image: var(--h-grid); background-size: 21px 21px;
+  border: 1px solid var(--h-line); border-radius: 0; box-shadow: none;
+}
+.slot-reel-viewport::before { background: linear-gradient(rgba(11, 18, 26, 0.9), transparent); }
+.slot-reel-viewport::after { background: linear-gradient(transparent, rgba(11, 18, 26, 0.9)); }
+.reel-item { color: var(--h-amber); font-weight: 800; font-size: 40px; text-shadow: none; letter-spacing: -0.02em; }
+/* 表情符號染成琥珀單色，像面板上的指示燈，不是彩色貼圖 */
+.slot-reel-strip:not(.spinning-blur) .reel-item { filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-12deg) brightness(1.05); }
+.slot-payline { background: var(--h-mint); box-shadow: 0 0 10px rgba(127, 227, 200, 0.8); }
+.slot-lever { background: var(--h-dim); border-radius: 0; }
+.slot-lever-knob { background: var(--h-amber); box-shadow: none; }
+#slot-user { color: var(--h-muted) !important; }
+.slot-result-text { color: var(--h-text); text-shadow: none; }
+.slot-jackpot-badge { background: var(--h-amber); color: var(--h-ink); border-radius: 0; box-shadow: none; letter-spacing: 0.08em; }
+
+/* ---------- 3. 扭蛋 ---------- */
+.gashapon-machine { filter: none; box-shadow: none; }
+.gashapon-sign {
+  background: var(--h-plate); color: var(--h-mint); border: 1px solid var(--h-line);
+  border-radius: 0; box-shadow: none; letter-spacing: 0.3em;
+}
+.dome-glass {
+  background: rgba(127, 227, 200, 0.06); border: 2px solid var(--h-mint);
+  box-shadow: 0 0 14px rgba(127, 227, 200, 0.35), inset 0 0 30px rgba(127, 227, 200, 0.08); backdrop-filter: none;
+}
+.dome-shine { opacity: 0.12; }
+.dome-rim { background: var(--h-raised); border: 1px solid var(--h-line); box-shadow: none; }
+.mini-capsule { border: 1.5px solid rgba(234, 244, 244, 0.85); box-shadow: none; }
+.mini-capsule::after { background: #EAF4F4 !important; }
+.mini-capsule.c1::before, .mini-capsule.c6::before { background: var(--h-amber); }
+.mini-capsule.c2::before, .mini-capsule.c7::before { background: var(--h-mint); }
+.mini-capsule.c3::before, .mini-capsule.c8::before { background: var(--h-violet); }
+.mini-capsule.c4::before, .mini-capsule.c9::before { background: #5BA9E6; }
+.mini-capsule.c5::before, .mini-capsule.c10::before { background: #E59AC4; }
+.gashapon-cabinet { background: var(--h-plate); border: 2px solid var(--h-line); border-radius: 0; box-shadow: none; }
+.gashapon-cabinet::before, .gashapon-cabinet::after, .cabinet-chrome { display: none; }
+.cabinet-sticker {
+  background: transparent; border: 1px solid rgba(242, 169, 59, 0.7); border-radius: 0;
+  color: var(--h-amber); box-shadow: none; font-size: 0;
+}
+.cabinet-sticker small { display: none; }
+.cabinet-sticker::before { content: "T.I.A.N.Y.A."; display: block; font-size: 12px; letter-spacing: 0.2em; }
+.cabinet-sticker::after { content: "CAPSULE // 扭蛋"; display: block; font-size: 10px; letter-spacing: 0.12em; color: var(--h-muted); }
+.coin-slot, .crank-assembly, .dispense-bay {
+  background: var(--h-ink); border: 1px solid var(--h-dim); border-radius: 0; box-shadow: none;
+}
+.coin-slot-hole { background: var(--h-ink); border: 1px solid var(--h-line); box-shadow: none; }
+.coin-slot span { color: var(--h-amber); }
+.crank-dial { background: var(--h-raised); border: 2px solid var(--h-mint); box-shadow: none; }
+.crank-dial::before { background: var(--h-plate); border: 1px solid var(--h-line); }
+.crank-handle { background: var(--h-amber); border: 0; border-radius: 0; box-shadow: none; }
+.crank-handle::after { background: var(--h-amber); border: 0; box-shadow: none; }
+.dispense-flap { background: #2A3B47; border-radius: 0; }
+.dispense-label { color: var(--h-muted); }
+.gashapon-base { background: var(--h-raised); border: 1px solid var(--h-line); border-radius: 0; box-shadow: none; }
+.chute-capsule { border: 2px solid rgba(234, 244, 244, 0.85); box-shadow: none; }
+.chute-capsule::before { background: var(--h-mint); }
+.chute-capsule::after { background: var(--h-amber); }
+.capsule-half { border: 2px solid #EAF4F4; box-shadow: none; }
+.capsule-half-top { background: var(--h-mint); }
+.capsule-half-bottom { background: var(--h-amber); }
+.toy-bubble { padding-left: 18px; }
+.toy-pop-img { filter: none; }
+.toy-title-text { background: none; -webkit-text-fill-color: currentColor; color: var(--h-amber); }
+.toy-rarity-badge { color: var(--h-muted); }
+
+/* ---------- 4. 抽卡：只換卡框、卡背與過場，角色圖不動 ---------- */
+.summon-magic-circle { opacity: 0 !important; }
+.gacha-summon-portal::before, .gacha-summon-portal::after {
+  content: ""; position: absolute; border-radius: 50%; animation: hud-scan 6s linear infinite;
+}
+.gacha-summon-portal::before { width: 440px; height: 440px; border: 2px dashed var(--h-line); }
+.gacha-summon-portal::after {
+  width: 320px; height: 320px; border: 2px solid var(--h-mint); border-left-color: transparent; border-right-color: transparent;
+  animation-direction: reverse; animation-duration: 3.5s; box-shadow: 0 0 22px rgba(127, 227, 200, 0.25);
+}
+@keyframes hud-scan { to { transform: rotate(360deg); } }
+.card-face { border-radius: 0; box-shadow: none; }
+.card-back-side, .ten-card-back {
+  background: var(--h-plate); background-image: var(--h-grid); background-size: 24px 24px;
+  border: 2px solid var(--h-line); box-shadow: none;
+}
+.card-back-full-img, .ten-card-back-img { opacity: 0; }
+.card-back-side::before, .ten-card-back::before {
+  content: ""; position: absolute; left: 50%; top: 46%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 2px solid var(--h-mint); box-shadow: 0 0 0 9px var(--h-plate), 0 0 0 10px var(--h-line);
+  background: radial-gradient(circle, var(--h-amber) 0 9%, transparent 10%);
+}
+.card-back-brand {
+  color: var(--h-mint); background: var(--h-ink); border: 1px solid var(--h-line); border-radius: 0;
+  text-shadow: none; letter-spacing: 0.25em;
+}
+.card-front-side, .ten-card-front { background: var(--h-plate); border: 2px solid var(--h-dim); box-shadow: none; }
+.card-front-side::after, .card-front-side.rarity-ssr::before { display: none; }
+.card-front-side.rarity-ssr, .ten-card-front.rarity-ssr { border-color: var(--h-amber); box-shadow: 0 0 18px rgba(242, 169, 59, 0.4); }
+.card-front-side.rarity-sr, .ten-card-front.rarity-sr { border-color: var(--h-violet); box-shadow: 0 0 12px rgba(183, 156, 240, 0.3); }
+.card-front-side.rarity-r, .ten-card-front.rarity-r { border-color: var(--h-mint); box-shadow: none; }
+.rarity-badge { text-shadow: none; letter-spacing: 0.3em; }
+.rarity-badge.ssr { background: none; -webkit-text-fill-color: currentColor; color: var(--h-amber); filter: none; }
+.rarity-badge.sr { color: var(--h-violet); filter: none; }
+.rarity-badge.r { color: var(--h-mint); filter: none; }
+.card-art-box {
+  background: var(--h-ink); background-image: var(--h-grid); background-size: 24px 24px;
+  border: 1px solid var(--h-dim); border-radius: 0; box-shadow: none;
+}
+.card-art-box::before { display: none; }
+.card-character-art, .ten-avatar-img { filter: none; }
+.card-info-plaque { background: var(--h-ink); border: 0; border-left: 5px solid var(--h-mint); border-radius: 0; }
+.rarity-ssr .card-info-plaque { border-left-color: var(--h-amber); }
+.rarity-sr .card-info-plaque { border-left-color: var(--h-violet); }
+.card-name-title { color: var(--h-text); }
+.card-quote-text { color: var(--h-muted); }
+.ten-pull-header { color: var(--h-amber); padding-left: 20px; }
+.ten-card-face { border-radius: 0; box-shadow: none; }
+.ten-name-pill { color: var(--h-text); }
+.ten-rarity-pill { letter-spacing: 0.2em; }
+.ten-rarity-pill.ssr { color: var(--h-amber); }
+.ten-rarity-pill.sr { color: var(--h-violet); }
+.ten-rarity-pill.r { color: var(--h-mint); }
+@keyframes ssr-burst-glow {
+  0% { transform: scale(1); box-shadow: 0 0 8px rgba(242, 169, 59, 0.5); }
+  100% { transform: scale(1.08); box-shadow: 0 0 22px rgba(242, 169, 59, 0.85); }
+}
+
+/* ---------- 5. 轉盤：掃描盤 ---------- */
+.wheel-container { filter: none; box-shadow: none; }
+.wheel-container::before { background: var(--h-ink); border: 2px solid var(--h-dim); box-shadow: none; }
+.wheel-disc { border: 3px solid var(--h-mint); box-shadow: 0 0 18px rgba(127, 227, 200, 0.35); }
+#wheel-disc > circle:first-of-type { fill: var(--h-ink); }
+#wheel-disc > circle:last-of-type { fill: var(--h-plate); stroke: var(--h-amber); stroke-width: 3; }
+#wheel-disc > text { fill: var(--h-amber); font-family: var(--h-font); }
+#wheel-sectors text { font-family: var(--h-font); }
+.wheel-pointer { border-top-color: var(--h-amber); filter: none; }
+
+/* ---------- 6～8. 硬幣、骰子、猜大小：投影台 ---------- */
+.throw-plane {
+  background: var(--h-ink); background-image: var(--h-grid); background-size: 32px 32px;
+  border: 1px solid var(--h-line); border-radius: 0; box-shadow: none;
+}
+.throw-plane::before { border: 1px solid rgba(127, 227, 200, 0.2); border-radius: 0; background: none; box-shadow: none; }
+.throw-plane::after { display: none; }
+.coin-webgl-canvas, .dice-webgl-canvas, .gamble-webgl-canvas, .gamble-physics-arena canvas {
+  border-radius: 0 !important; outline: 2px solid var(--h-line); box-shadow: -8px 0 0 var(--h-mint);
+}
+.coin-thickness-layer { background: #8A5A14; border-color: #6B4410; box-shadow: none; }
+.coin-face { box-shadow: none; }
+.coin-face-heads { background: var(--h-amber); border-color: #FFD58A; }
+.coin-face-tails { background: var(--h-mint); border-color: #C4F3E4; }
+.coin-relief-ring { border-color: rgba(11, 18, 26, 0.5); box-shadow: none; }
+.coin-text-top, .coin-text-bottom { color: var(--h-ink); text-shadow: none; }
+.coin-edge-rim { border-color: #8A5A14; }
+.die-face { background: #1B2A36; border: 2px solid var(--h-line); border-radius: 4px; box-shadow: none; }
+.pip { background: var(--h-mint); box-shadow: none; }
+.pip-red { background: var(--h-amber); box-shadow: none; }
+.gamble-cup { filter: drop-shadow(0 0 7px rgba(127, 227, 200, 0.4)); }
+#cup-grad stop { stop-color: #16242E; }
+#cup-rim-gold stop { stop-color: #7FE3C8; }
+.gamble-cup path { stroke: var(--h-mint); }
+.gamble-cup ellipse:first-of-type { fill: var(--h-ink); }
+.gamble-cup ellipse:nth-of-type(2) { stroke: var(--h-mint); }
+.gamble-cup circle { stroke: var(--h-amber); }
+.gamble-cup text { fill: var(--h-amber); font-family: var(--h-font); }
+.gamble-tag { padding: 8px 20px 9px 16px; }
+.gamble-tag.tag-big { color: var(--h-amber); background: var(--h-bg); border: 2px solid var(--h-line); border-left: 8px solid var(--h-amber); box-shadow: none; }
+.gamble-tag.tag-small { color: var(--h-blue); background: var(--h-bg); border: 2px solid var(--h-line); border-left: 8px solid var(--h-blue); box-shadow: none; }
+.gamble-tag.tag-triple { color: #FF8FAB; background: var(--h-bg); border: 2px solid var(--h-line); border-left: 8px solid #FF8FAB; box-shadow: none; }
+.gamble-res-badge.win { color: var(--h-mint); background: var(--h-bg); border: 2px solid var(--h-line); border-left: 8px solid var(--h-mint); box-shadow: none; }
+.gamble-res-badge.lose { color: var(--h-muted); background: var(--h-bg); border: 2px solid var(--h-dim); border-left: 8px solid var(--h-dim); box-shadow: none; }
