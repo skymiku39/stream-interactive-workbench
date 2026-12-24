@@ -53,8 +53,12 @@ html = render_game_overlay_html(ws_path="/surface", mode="all")
 |---|---|
 | `classic` | 原本的街機風：漸層、金邊、發光 |
 | `hud` | 原型機 HUD：墨藍黑底、薄荷色細線、琥珀色重點、等寬字，字幕條左邊一條薄荷色粗線 |
+| `whiteboard` | 白色發光白板配白板筆：每塊面板是一張發光的白板，手畫的外框、手寫字、幾支筆的顏色 |
+| `neonboard` | 黑色發光板配螢光筆：和 `whiteboard` 同一套樣式，換成黑底與會發光的螢光色 |
 
-主題由兩個檔組成：`src/stream_interactive/theme_<名稱>.css` 疊在原本的樣式之後；`src/stream_interactive/themes.py` 的 `THEMES` 放樣式表管不到的值（WebGL 材質、畫在 canvas 上的骰面與硬幣、執行時才產生的轉盤、固定字樣）。新增主題就是各加一份。測試：
+`whiteboard` 與 `neonboard` 可以在標題旁多畫一行看不懂的裝飾文字：整合端的頁面自己用 `@font-face` 宣告一套叫 `Lami Elf` 的字型時才會出現（本專案不附字型檔，沒有宣告就不顯示）。
+
+主題由兩個檔組成：`src/stream_interactive/theme_<名稱>.css`（兩套發光板共用 `theme_board.css`，顏色由 `themes.py` 放在前面）疊在原本的樣式之後；`src/stream_interactive/themes.py` 的 `THEMES` 放樣式表管不到的值（WebGL 材質、畫在 canvas 上的骰面與硬幣、執行時才產生的轉盤、固定字樣）。新增主題就是各加一份。測試：
 
 ```powershell
 $env:PYTHONPATH = "src"
