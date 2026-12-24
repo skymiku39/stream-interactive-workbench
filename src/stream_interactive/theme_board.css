@@ -1,0 +1,232 @@
+/* 發光板手繪風：疊在原本樣式之後，只改外觀，不動版面與動畫。
+   顏色與外框圖（--b-*、--f-*）由 themes.py 依主題放在這段之前：whiteboard 是白板配白板筆，neonboard 是黑板配螢光筆。
+   規則：每塊面板都是一張發光的板子，外框是手畫的線；字用手寫字型；顏色只有幾支筆（墨、青綠、橘、紫、紅、藍）。
+   裝飾字（html.has-runes 才有）：頁面有載入 "Lami Elf" 字型時，標題旁多一行看不懂的神秘文字，內容是同一段字。 */
+html, body, #overlay-root { font-family: var(--b-font); }
+#overlay-root { color: var(--b-ink); }
+#overlay-root::before, #god-rays { display: none !important; }
+#spotlight-vignette { background: none; }
+#shockwave-ring { border-color: var(--b-teal); box-shadow: 0 0 18px var(--b-glow); }
+
+/* ---------- 共用：板子 ---------- */
+.game-float-bubble,
+.bwei-banner,
+.toy-bubble,
+.gamble-tag,
+.gamble-res-badge,
+.ten-pull-header,
+.slot-cabinet,
+.gashapon-cabinet,
+.card-front-side, .ten-card-front,
+.card-back-side, .ten-card-back,
+.throw-plane {
+  background: none;
+  color: var(--b-ink);
+  border: 3px solid transparent;
+  border-image: var(--f-ink) 30 fill / 22px / 0 round;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  text-shadow: none;
+  filter: drop-shadow(0 0 9px var(--b-glow));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.game-float-bubble { padding: 11px 24px 12px; font-size: 18px; border-image-source: var(--f-teal); }
+
+/* 裝飾字 */
+.has-runes [data-rune]::before {
+  content: attr(data-rune); display: block; font-family: "Lami Elf"; font-weight: 400; letter-spacing: 0.06em;
+  font-size: 0.8em; line-height: 1.3; opacity: 0.85; white-space: nowrap;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ---------- 1. 擲筊 ---------- */
+.bwei-arena::before { display: none; }
+.bwei-cup-svg { filter: drop-shadow(0 0 7px var(--b-glow)); }
+#grad-curved-left stop, #grad-curved-right stop { stop-color: var(--b-board); }
+#grad-flat-left stop, #grad-flat-right stop { stop-color: color-mix(in srgb, var(--b-red) 30%, var(--b-board)); }
+#cup-left-path, #cup-right-path { stroke: var(--b-ink) !important; stroke-width: 4; stroke-linejoin: round; }
+.bwei-cup-svg .cup-base-edge, .bwei-cup-svg .cup-depth { fill: var(--b-soft); }
+.bwei-cup-svg .cup-highlight { stroke: var(--b-red); opacity: 0.5; }
+.bwei-cup-svg .cup-rim-glint { stroke: var(--b-ink); opacity: 0.4; }
+#cup-left-ridge, #cup-right-ridge { fill: var(--b-red); opacity: 0.18; }
+.bwei-banner { padding: 16px 32px 18px; min-width: 300px; border-image-source: var(--f-orange); }
+.bwei-user { color: var(--b-muted); }
+.bwei-title, .bwei-title.res-standing {
+  background: none; -webkit-text-fill-color: currentColor; color: var(--b-orange);
+  text-shadow: none; animation: none; filter: none;
+}
+.bwei-title.res-yin { color: var(--b-muted); }
+.bwei-title.res-xiao { color: var(--b-blue); }
+.bwei-desc { color: var(--b-ink); }
+
+/* ---------- 2. 拉霸 ---------- */
+.slot-cabinet::before, .slot-cabinet::after { display: none; }
+.slot-title { color: var(--b-ink); text-shadow: none; font-size: 17px; letter-spacing: 0.3em; }
+.slot-reels-frame { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.slot-reel-viewport {
+  background: var(--b-soft); border: 3px solid var(--b-ink); border-radius: 14px 9px 15px 8px / 9px 15px 8px 14px; box-shadow: none;
+}
+.slot-reel-viewport::before { background: linear-gradient(var(--b-board), transparent); }
+.slot-reel-viewport::after { background: linear-gradient(transparent, var(--b-board)); }
+.reel-item { color: var(--b-orange); font-weight: 700; font-size: 44px; text-shadow: none; }
+.slot-payline { background: var(--b-red); box-shadow: 0 0 8px var(--b-red); height: 3px; border-radius: 3px; }
+.slot-lever { background: var(--b-ink); border-radius: 4px; }
+.slot-lever-knob { background: var(--b-red); border: 3px solid var(--b-ink); box-shadow: none; }
+#slot-user { color: var(--b-muted) !important; }
+.slot-result-text { color: var(--b-ink); text-shadow: none; }
+.slot-jackpot-badge {
+  background: color-mix(in srgb, var(--b-orange) 28%, var(--b-board)); color: var(--b-ink);
+  border: 3px solid var(--b-orange); border-radius: 12px 8px 13px 7px / 8px 13px 7px 12px; box-shadow: none;
+}
+
+/* ---------- 3. 扭蛋 ---------- */
+.gashapon-machine { filter: drop-shadow(0 0 9px var(--b-glow)); box-shadow: none; }
+.gashapon-sign {
+  background: var(--b-board); color: var(--b-ink); border: 3px solid var(--b-ink);
+  border-radius: 12px 8px 13px 7px / 8px 13px 7px 12px; box-shadow: none; letter-spacing: 0.3em;
+}
+.dome-glass {
+  background: color-mix(in srgb, var(--b-teal) 8%, var(--b-board)); border: 4px solid var(--b-ink);
+  box-shadow: none; backdrop-filter: none;
+}
+.dome-shine { opacity: 0.15; }
+.dome-rim { background: var(--b-soft); border: 3px solid var(--b-ink); box-shadow: none; }
+.mini-capsule { border: 2.5px solid var(--b-ink); box-shadow: none; }
+.mini-capsule::after { background: var(--b-board) !important; }
+.mini-capsule.c1::before, .mini-capsule.c6::before { background: var(--b-orange); }
+.mini-capsule.c2::before, .mini-capsule.c7::before { background: var(--b-teal); }
+.mini-capsule.c3::before, .mini-capsule.c8::before { background: var(--b-violet); }
+.mini-capsule.c4::before, .mini-capsule.c9::before { background: var(--b-blue); }
+.mini-capsule.c5::before, .mini-capsule.c10::before { background: var(--b-red); }
+.gashapon-cabinet { filter: none; }
+.gashapon-cabinet::before, .gashapon-cabinet::after, .cabinet-chrome { display: none; }
+.cabinet-sticker {
+  background: transparent; border: 2.5px dashed var(--b-orange); border-radius: 10px;
+  color: var(--b-orange); box-shadow: none; font-size: 0;
+}
+.cabinet-sticker small { display: none; }
+.cabinet-sticker::before { content: "轉一下，抽一顆"; display: block; font-size: 13px; letter-spacing: 0.2em; }
+.has-runes .cabinet-sticker::after { content: "轉一下抽一顆"; display: block; font-family: "Lami Elf"; font-weight: 400; font-size: 10px; letter-spacing: 0.1em; opacity: 0.8; }
+.coin-slot, .crank-assembly, .dispense-bay {
+  background: var(--b-soft); border: 2.5px solid var(--b-ink); border-radius: 10px 7px 11px 6px / 7px 11px 6px 10px; box-shadow: none;
+}
+.coin-slot-hole { background: var(--b-ink); border: 0; box-shadow: none; }
+.coin-slot span { color: var(--b-orange); }
+.crank-dial { background: var(--b-board); border: 3.5px solid var(--b-ink); box-shadow: none; }
+.crank-dial::before { background: var(--b-soft); border: 2px solid var(--b-ink); }
+.crank-handle { background: var(--b-red); border: 2.5px solid var(--b-ink); box-shadow: none; }
+.crank-handle::after { background: var(--b-red); border: 2.5px solid var(--b-ink); box-shadow: none; }
+.dispense-flap { background: var(--b-ink); opacity: 0.25; border-radius: 6px; }
+.dispense-label { color: var(--b-muted); }
+.gashapon-base { background: var(--b-soft); border: 3px solid var(--b-ink); border-radius: 8px 12px 7px 13px / 12px 7px 13px 8px; box-shadow: none; }
+.chute-capsule { border: 3px solid var(--b-ink); box-shadow: none; }
+.chute-capsule::before { background: var(--b-teal); }
+.chute-capsule::after { background: var(--b-board); }
+.capsule-half { border: 3px solid var(--b-ink); box-shadow: none; }
+.capsule-half-top { background: var(--b-teal); }
+.capsule-half-bottom { background: var(--b-board); }
+.toy-bubble { padding: 14px 26px 16px; border-image-source: var(--f-orange); }
+.toy-pop-img { filter: drop-shadow(0 0 10px var(--b-glow)); }
+.toy-title-text { background: none; -webkit-text-fill-color: currentColor; color: var(--b-orange); }
+.toy-rarity-badge { color: var(--b-muted); }
+
+/* ---------- 4. 抽卡 ---------- */
+.summon-magic-circle { opacity: 0 !important; }
+.gacha-summon-portal::before, .gacha-summon-portal::after {
+  content: ""; position: absolute; border-radius: 47% 53% 49% 51% / 52% 48% 53% 47%; animation: board-spin 7s linear infinite;
+}
+.gacha-summon-portal::before { width: 440px; height: 440px; border: 4px dashed var(--b-teal); filter: drop-shadow(0 0 8px var(--b-glow)); }
+.gacha-summon-portal::after {
+  width: 320px; height: 320px; border: 4px solid var(--b-orange); border-left-color: transparent; border-right-color: transparent;
+  animation-direction: reverse; animation-duration: 4s; filter: drop-shadow(0 0 8px var(--b-glow));
+}
+@keyframes board-spin { to { transform: rotate(360deg); } }
+.card-face, .ten-card-face { border-radius: 0; box-shadow: none; }
+.card-back-full-img, .ten-card-back-img { opacity: 0; }
+.card-back-side::before, .ten-card-back::before {
+  content: ""; position: absolute; left: 50%; top: 46%; width: 50%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-8deg);
+  border-radius: 47% 53% 49% 51% / 52% 48% 53% 47%; border: 4px solid var(--b-teal);
+  outline: 2.5px dashed var(--b-orange); outline-offset: 9px;
+  background: radial-gradient(circle, var(--b-violet) 0 8%, transparent 9%);
+}
+.card-back-brand {
+  color: var(--b-ink); background: none; border: 0; border-radius: 0; text-shadow: none; letter-spacing: 0.3em;
+}
+.card-front-side::after, .card-front-side.rarity-ssr::before { display: none; }
+.card-front-side.rarity-ssr, .ten-card-front.rarity-ssr { border-image-source: var(--f-orange); box-shadow: none; }
+.card-front-side.rarity-sr, .ten-card-front.rarity-sr { border-image-source: var(--f-violet); box-shadow: none; }
+.card-front-side.rarity-r, .ten-card-front.rarity-r { border-image-source: var(--f-teal); box-shadow: none; }
+.rarity-badge { text-shadow: none; letter-spacing: 0.12em; transform: rotate(-4deg); }
+.rarity-badge.ssr { background: none; -webkit-text-fill-color: currentColor; color: var(--b-orange); filter: none; }
+.rarity-badge.sr { color: var(--b-violet); filter: none; }
+.rarity-badge.r { color: var(--b-teal); filter: none; }
+.card-art-box { background: var(--b-board); border: 0; border-radius: 6px; box-shadow: none; }
+.card-art-box::before { display: none; }
+.card-character-art { filter: none; max-width: 100%; }
+.ten-avatar-img { filter: none; }
+.card-info-plaque { background: none; border: 0; border-top: 2.5px dashed var(--b-teal); border-radius: 0; }
+.rarity-ssr .card-info-plaque { border-top-color: var(--b-orange); }
+.rarity-sr .card-info-plaque { border-top-color: var(--b-violet); }
+.card-name-title { color: var(--b-ink); }
+.rarity-ssr .card-name-title::before { color: var(--b-orange); }
+.rarity-sr .card-name-title::before { color: var(--b-violet); }
+.rarity-r .card-name-title::before { color: var(--b-teal); }
+.card-quote-text { color: var(--b-muted); }
+.ten-pull-header { color: var(--b-ink); padding: 10px 28px 12px; border-image-source: var(--f-orange); }
+.ten-pull-header[data-rune]::before { display: inline-block; margin-right: 0.8em; color: var(--b-orange); }
+.ten-name-pill { color: var(--b-ink); background: none; }
+.ten-rarity-pill { letter-spacing: 0.12em; background: none; }
+.ten-rarity-pill.ssr { color: var(--b-orange); }
+.ten-rarity-pill.sr { color: var(--b-violet); }
+.ten-rarity-pill.r { color: var(--b-teal); }
+@keyframes ssr-burst-glow {
+  0% { transform: scale(1); filter: drop-shadow(0 0 8px var(--b-orange)); }
+  100% { transform: scale(1.08); filter: drop-shadow(0 0 20px var(--b-orange)); }
+}
+
+/* ---------- 5. 轉盤 ---------- */
+.wheel-container { filter: drop-shadow(0 0 10px var(--b-glow)); box-shadow: none; }
+.wheel-container::before { background: var(--b-board); border: 4px solid var(--b-ink); box-shadow: none; }
+.wheel-disc { border: 4px solid var(--b-ink); box-shadow: none; }
+#wheel-disc > circle:first-of-type { fill: var(--b-board); }
+#wheel-disc > circle:last-of-type { fill: var(--b-board); stroke: var(--b-ink); stroke-width: 3.5; }
+#wheel-disc > text { fill: var(--b-ink); font-family: var(--b-font); }
+#wheel-sectors path { stroke-width: 3; stroke-linejoin: round; }
+#wheel-sectors text { font-family: var(--b-font); stroke-width: 0; }
+.wheel-pointer { border-top-color: var(--b-red); filter: drop-shadow(0 0 2px var(--b-ink)); }
+
+/* ---------- 6～8. 硬幣、骰子、猜大小 ---------- */
+/* 投擲台裡面是立體的，加濾鏡會被壓平，所以光暈改用陰影 */
+.throw-plane { filter: none; box-shadow: 0 0 22px var(--b-glow); border-radius: 18px; }
+.throw-plane::before, .throw-plane::after { display: none; }
+.coin-webgl-canvas, .dice-webgl-canvas, .gamble-webgl-canvas, .gamble-physics-arena canvas {
+  border-radius: 14px 9px 15px 8px / 9px 15px 8px 14px !important; outline: 4px solid var(--b-ink); outline-offset: -1px;
+  box-shadow: 0 0 22px var(--b-glow);
+}
+.coin-thickness-layer { background: var(--b-soft); border-color: var(--b-ink); box-shadow: none; }
+.coin-face { box-shadow: none; }
+.coin-face-heads { background: color-mix(in srgb, var(--b-orange) 30%, var(--b-board)); border-color: var(--b-ink); }
+.coin-face-tails { background: color-mix(in srgb, var(--b-teal) 30%, var(--b-board)); border-color: var(--b-ink); }
+.coin-relief-ring { border-color: var(--b-ink); box-shadow: none; }
+.coin-text-top, .coin-text-bottom { color: var(--b-ink); text-shadow: none; }
+.coin-edge-rim { border-color: var(--b-ink); }
+.die-face { background: var(--b-board); border: 3px solid var(--b-ink); border-radius: 9px 6px 10px 5px / 6px 10px 5px 9px; box-shadow: none; }
+.pip { background: var(--b-ink); box-shadow: none; }
+.pip-red { background: var(--b-red); box-shadow: none; }
+.gamble-cup { filter: drop-shadow(0 0 7px var(--b-glow)); }
+#cup-grad stop { stop-color: var(--b-board); }
+#cup-rim-gold stop { stop-color: var(--b-ink); }
+.gamble-cup path { stroke: var(--b-ink); stroke-width: 4; }
+.gamble-cup ellipse:first-of-type { fill: var(--b-soft); }
+.gamble-cup ellipse:nth-of-type(2) { stroke: var(--b-ink); }
+.gamble-cup circle { stroke: var(--b-orange); }
+.gamble-cup text { fill: var(--b-orange); font-family: var(--b-font); }
+.gamble-tag { padding: 9px 22px 10px; }
+.gamble-tag.tag-big { color: var(--b-red); border: 3px solid transparent; border-image: var(--f-red) 30 fill / 22px / 0 round; background: none; box-shadow: none; }
+.gamble-tag.tag-small { color: var(--b-blue); border: 3px solid transparent; border-image: var(--f-blue) 30 fill / 22px / 0 round; background: none; box-shadow: none; }
+.gamble-tag.tag-triple { color: var(--b-violet); border: 3px solid transparent; border-image: var(--f-violet) 30 fill / 22px / 0 round; background: none; box-shadow: none; }
+.gamble-res-badge.win { color: var(--b-teal); border: 3px solid transparent; border-image: var(--f-teal) 30 fill / 22px / 0 round; background: none; box-shadow: none; }
+.gamble-res-badge.lose { color: var(--b-muted); border: 3px solid transparent; border-image: var(--f-muted) 30 fill / 22px / 0 round; background: none; box-shadow: none; }

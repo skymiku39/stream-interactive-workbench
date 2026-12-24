@@ -31,9 +31,26 @@ class ThemeTest(unittest.TestCase):
                 self.assertRegex(page, rf'class="[^"]*\b{re.escape(selector.lstrip("."))}\b', f"{name}: {selector}")
 
     def test_page_script_reads_every_theme_value(self):
-        page = render_game_overlay_html(mode="all", theme="hud")
-        for key in THEMES["hud"]["values"]:
-            self.assertIn(f"TH.{key}", page, key)
+        for name, spec in THEMES.items():
+            page = render_game_overlay_html(mode="all", theme=name)
+            for key in spec["values"]:
+                self.assertIn(f"TH.{key}", page, f"{name}: {key}")
+
+    def test_board_themes_share_one_stylesheet_and_differ_in_colours(self):
+        white = render_game_overlay_html(mode="all", theme="whiteboard")
+        neon = render_game_overlay_html(mode="all", theme="neonboard")
+        for page, name, board in ((white, "whiteboard", "#FDFEFF"), (neon, "neonboard", "#07090D")):
+            self.assertIn(f'<style id="overlay-theme" data-theme="{name}">', page)
+            self.assertIn(f"--b-board: {board};", page)
+            self.assertIn("--f-ink: url(\"data:image/svg+xml,", page)
+            self.assertIn("border-image: var(--f-ink)", page)
+        self.assertNotIn("--b-board", render_game_overlay_html(mode="all", theme="hud"))
+
+    def test_rune_selectors_exist_in_the_page(self):
+        page = render_game_overlay_html(mode="all")
+        for name, spec in THEMES.items():
+            for selector in filter(None, (s.strip() for s in spec["values"].get("runes", "").split(","))):
+                self.assertRegex(page, rf'class="[^"]*\b{re.escape(selector.lstrip("."))}\b', f"{name}: {selector}")
 
     def test_a_page_without_head_is_refused(self):
         with self.assertRaises(ValueError):
